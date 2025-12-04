@@ -42,46 +42,56 @@ class AttendanceController extends Controller
     }
 
     // 休憩入
-    public function breakStart()
-    {
-        $attendance = $this->todayAttendance();
+    public function breakStart(Request $request)
+{
+    $attendance = Attendance::where('user_id', auth()->id())
+        ->where('date', Carbon::today()->toDateString())
+        ->firstOrFail();
 
-        if ($attendance->status !== '出勤中') {
-            return back()->with('error', '出勤中のみ休憩に入れます');
-        }
+    $breaks = $attendance->breaks ?? [];
 
-        BreakTime::create([
-            'attendance_id' => $attendance->id,
-            'break_start'   => Carbon::now(),
-        ]);
+    $breaks[] = [
+        'break_start' => now()->toDateTimeString(),
+        'break_end'   => null,
+    ];
 
-        $attendance->update(['status' => '休憩中']);
+    // ★ 休憩中に変更
+    $attendance->status = '休憩中';
+    $attendance->breaks = $breaks;
+    $attendance->save();
 
-        return redirect()->route('attendance.list');
+    return redirect()->route('attendance.index')
+        ->with('message', '休憩を開始しました');
+}
 
-    }
+
 
     // 休憩戻
-    public function breakEnd()
-    {
-        $attendance = $this->todayAttendance();
+    public function breakEnd(Request $request)
+{
+    $attendance = Attendance::where('user_id', auth()->id())
+        ->where('date', Carbon::today()->toDateString())
+        ->firstOrFail();
 
-        if ($attendance->status !== '休憩中') {
-            return back()->with('error', '休憩中ではありません');
-        }
+    $breaks = $attendance->breaks ?? [];
 
-        $break = BreakTime::where('attendance_id', $attendance->id)
-            ->whereNull('break_end')
-            ->latest()
-            ->first();
+    // 最新の休憩を特定
+    $lastIndex = count($breaks) - 1;
 
-        $break->update(['break_end' => Carbon::now()]);
-
-        $attendance->update(['status' => '出勤中']);
-
-        return redirect()->route('attendance.list');
-
+    if ($lastIndex >= 0 && $breaks[$lastIndex]['break_end'] === null) {
+        $breaks[$lastIndex]['break_end'] = now()->toDateTimeString();
     }
+
+    // ★ 出勤中へ戻す
+    $attendance->status = '出勤中';
+    $attendance->breaks = $breaks;
+    $attendance->save();
+
+    return redirect()->route('attendance.index')
+        ->with('message', '休憩を終了しました');
+}
+
+
 
     // 退勤
     public function clockOut()

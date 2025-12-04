@@ -86,15 +86,19 @@ Route::middleware(['auth', 'admin'])->group(function() {
     Route::get('/admin/attendances', [\App\Http\Controllers\AdminAttendanceController::class, 'index'])
         ->name('admin.attendances');
 
-        Route::get('/admin/corrections', 
-        [AdminCorrectionController::class, 'index'])
-        ->name('admin.corrections');
+    // 修正申請一覧
+    Route::get('/admin/corrections', [\App\Http\Controllers\Admin\CorrectionController::class, 'index'])
+        ->name('admin.corrections.index');
 
-    Route::post('/admin/corrections/{id}/approve',
-        [AdminCorrectionController::class, 'approve'])
+    // 修正申請詳細
+    Route::get('/admin/corrections/{id}', [\App\Http\Controllers\Admin\CorrectionController::class, 'show'])
+        ->name('admin.corrections.show');
+
+    // 承認処理
+    Route::post('/admin/corrections/{id}/approve', [\App\Http\Controllers\Admin\CorrectionController::class, 'approve'])
         ->name('admin.corrections.approve');
 
-    Route::post('/admin/corrections/{id}/reject',
-        [AdminCorrectionController::class, 'reject'])
+    // 却下処理
+    Route::post('/admin/corrections/{id}/reject', [\App\Http\Controllers\Admin\CorrectionController::class, 'reject'])
         ->name('admin.corrections.reject');
 });

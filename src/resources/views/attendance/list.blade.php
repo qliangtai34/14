@@ -28,7 +28,10 @@
             <td>{{ $attendance->date }}</td>
             <td>{{ $attendance->clock_in ?? '' }}</td>
             <td>{{ $attendance->clock_out ?? '' }}</td>
-            <td>{{ $attendance->breaks()->count() }}</td>
+
+            {{-- 修正： break は配列なので count($attendance->breaks ?? []) --}}
+            <td>{{ is_array($attendance->breaks) ? count($attendance->breaks) : 0 }}</td>
+
             <td>
                 <a href="{{ route('attendance.detail', ['date' => $attendance->date]) }}">詳細</a>
             </td>

@@ -14,14 +14,21 @@
             <th>退勤</th>
             <td>{{ $attendance->clock_out }}</td>
         </tr>
-        <tr>
-            <th>休憩</th>
-            <td>
-                @foreach ($attendance->breaks as $break)
-                    {{ $break->break_start }} 〜 {{ $break->break_end }}<br>
-                @endforeach
-            </td>
-        </tr>
+        @php
+    $breaks = $attendance->breaks ?? [];
+@endphp
+
+<tr>
+    <th>休憩</th>
+    <td>
+        @forelse ($breaks as $break)
+            {{ $break['break_start'] }} 〜 {{ $break['break_end'] ?? '' }}<br>
+        @empty
+            —
+        @endforelse
+    </td>
+</tr>
+
         <tr>
             <th>備考</th>
             <td>{{ $attendance->note ?? '—' }}</td>
